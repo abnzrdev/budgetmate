@@ -60,13 +60,15 @@ TEST_CASES = [
 ]
 
 
-def run_evaluation():
+def run_evaluation(cases, title):
     intent_correct = 0
     exact_correct = 0
     total_time = 0
     failures = []
 
-    for index, (question, expected) in enumerate(TEST_CASES, 1):
+    print(f"\n--- {title} ---")
+
+    for index, (question, expected) in enumerate(cases, 1):
         start = perf_counter()
 
         try:
@@ -90,7 +92,7 @@ def run_evaluation():
         status = "PASS" if passed else "FAIL"
         print(f"[{index:02}] {status} | {elapsed:.2f}s | {question}")
 
-    total = len(TEST_CASES)
+    total = len(cases)
 
     print("\n--- EVALUATION RESULTS ---")
     print(f"Total questions: {total}")
@@ -127,4 +129,10 @@ def test_error_handling():
 
 if __name__ == "__main__":
     test_error_handling()
-    run_evaluation()
+
+    run_evaluation(
+        [TEST_CASES[12], TEST_CASES[14]],
+        "PREVIOUSLY FAILED QUESTIONS"
+    )
+
+    run_evaluation(TEST_CASES, "FULL BENCHMARK")
