@@ -62,3 +62,15 @@ Unsupported question:
 - Missing numerical fields must be null.
 - Unsupported questions must use type "other".
 - calculate(data) handles validation and final responses.
+
+## Internal NLP Rules
+
+Missing information:
+{"type":"daily_budget","amount":80000,"days":null}
+
+Unsupported question:
+{"type":"other"}
+
+- Missing numerical fields must be null.
+- Unsupported questions must use type "other".
+- calculate(data) handles validation and final responses.
