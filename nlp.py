@@ -50,3 +50,37 @@ JSON_SCHEMA = {
     "required": ["type"],
     "additionalProperties": False
 }
+
+import json
+import urllib.request
+
+OLLAMA_URL = "http://localhost:11434/api/chat"
+MODEL_NAME = "qwen3.5:9b-q4_K_M"
+
+
+def call_ollama(question: str) -> str:
+    payload = {
+        "model": MODEL_NAME,
+        "messages": [
+            {"role": "system", "content": SYSTEM_PROMPT},
+            {"role": "user", "content": question}
+        ],
+        "format": JSON_SCHEMA,
+        "stream": False,
+        "think": False,
+        "options": {
+            "temperature": 0
+        }
+    }
+
+    request = urllib.request.Request(
+        OLLAMA_URL,
+        data=json.dumps(payload).encode("utf-8"),
+        headers={"Content-Type": "application/json"},
+        method="POST"
+    )
+
+    with urllib.request.urlopen(request, timeout=120) as response:
+        result = json.loads(response.read().decode("utf-8"))
+
+    return result["message"]["content"]
