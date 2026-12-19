@@ -1,0 +1,22 @@
+
+message,type,value
+I have 80000 KZT for 20 days. How much can I spend daily?,answer,4000
+How much can I spend per day with 150000 KZT for 30 days?,answer,5000
+Make 45000 tenge last for 15 days.,answer,3000
+My budget is 21000 KZT for one week. What is my daily limit?,answer,3000
+I have 10000 KZT left for 4 days. What can I spend each day?,answer,2500
+How many months to save 300000 KZT if I save 25000 monthly?,answer,12
+I want to buy a laptop for 450000 KZT and save 50000 each month.,answer,9
+How long will it take to save 100000 KZT at 30000 per month?,answer,4
+My savings target is 600000 tenge. I put aside 75000 every month. How many months?,answer,8
+I need 240000 KZT and can save 20000 monthly. When will I reach my goal in months?,answer,12
+What percentage of my 200000 KZT salary is 60000 KZT rent?,answer,30
+I earn 300000 KZT and spend 75000 on food. What percentage is that?,answer,25
+My monthly income is 400000 KZT. Transport costs 40000. What share of my income is that in percent?,answer,10
+What percent of my 250000 KZT income goes toward expenses of 150000 KZT?,answer,60
+I have 80000 KZT. How much can I spend per day?,clarify,
+I want to save 500000 KZT. How many months will it take?,clarify,
+I spend 60000 KZT on rent. What percentage of my income is that?,clarify,
+What is the capital of France?,refuse,
+Can you write a Python game for me?,refuse,
+What will the price of Bitcoin be tomorrow?,refuse,
