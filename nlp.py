@@ -84,3 +84,22 @@ def call_ollama(question: str) -> str:
         result = json.loads(response.read().decode("utf-8"))
 
     return result["message"]["content"]
+
+def parse_question(question: str) -> dict:
+    if not question.strip():
+        return {"type": "other"}
+
+    raw_response = call_ollama(question)
+    data = json.loads(raw_response)
+
+    intent = data.get("type", "other")
+
+    if intent not in INTENT_FIELDS:
+        return {"type": "other"}
+
+    result = {"type": intent}
+
+    for field in INTENT_FIELDS[intent]:
+        result[field] = data.get(field)
+
+    return result
