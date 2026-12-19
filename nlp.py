@@ -51,12 +51,56 @@ JSON_SCHEMA = {
     "additionalProperties": False
 }
 
+import math
 import json
 import urllib.request
+from http.client import HTTPException
 
 OLLAMA_URL = "http://localhost:11434/api/chat"
 MODEL_NAME = "qwen3.5:9b-q4_K_M"
 
+class NLPError(Exception):
+    pass
+
+def validate_response(data: dict) -> dict:
+    if not isinstance(data, dict):
+        raise NLPError("Expected a JSON object")
+
+    intent = data.get("type")
+
+    if not isinstance(intent, str) or intent not in INTENT_FIELDS:
+        raise NLPError("Invalid intent")
+
+    result = {"type": intent}
+
+    for field in INTENT_FIELDS[intent]:
+        value = data.get(field)
+
+        if value is not None:
+            if type(value) not in (int, float):
+                value = None
+            elif isinstance(value, float) and not math.isfinite(value):
+                value = None
+
+        result[field] = value
+
+    return result
+
+
+def parse_question(question: str) -> dict:
+    if not question.strip():
+        return {"type": "other"}
+
+    try:
+        raw_response = call_ollama(question)
+        data = json.loads(raw_response)
+        return validate_response(data)
+
+    except (OSError, HTTPException) as error:
+        raise NLPError("Ollama connection failed") from error
+
+    except (ValueError, KeyError, TypeError) as error:
+        raise NLPError("Invalid model response") from error
 
 def call_ollama(question: str) -> str:
     payload = {
@@ -84,22 +128,3 @@ def call_ollama(question: str) -> str:
         result = json.loads(response.read().decode("utf-8"))
 
     return result["message"]["content"]
-
-def parse_question(question: str) -> dict:
-    if not question.strip():
-        return {"type": "other"}
-
-    raw_response = call_ollama(question)
-    data = json.loads(raw_response)
-
-    intent = data.get("type", "other")
-
-    if intent not in INTENT_FIELDS:
-        return {"type": "other"}
-
-    result = {"type": intent}
-
-    for field in INTENT_FIELDS[intent]:
-        result[field] = data.get(field)
-
-    return result
