@@ -20,7 +20,12 @@ on an expense, such as rent or food.
 Fields: expense, income.
 
 other:
-Only for questions unrelated to these three tasks.
+Only for messages unrelated to these three tasks.
+A supported intent may be expressed as a statement
+without a question mark or explicit question.
+If a user describes a purchase target and regular
+monthly savings, classify it as savings_goal.
+Apply this rule to any purchase or savings target.
 
 Rules:
 - Missing information does NOT change the intent.
