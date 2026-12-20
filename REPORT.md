@@ -27,7 +27,7 @@ For example, “Make 45k last two weeks” becomes `{"type":"daily_budget","amou
 
 ## 3. Test results
 
-We ran `check.py` on 20 questions, using a 1% numerical tolerance and checking the response type and value.
+We ran `check.py` on 20 questions, using a 1% numerical tolerance and checking the response type and value. The submitted CSV also includes one spelling-mistake case from our earlier 10-question edge-case run; it is not counted in the 20-question final benchmark.
 
 | Expected response | Correct | Accuracy |
 | --- | ---: | ---: |
@@ -64,3 +64,4 @@ NLP development accuracy improved from 65% to 100%; the integrated benchmark imp
 
 [historical-image]: https://raw.githubusercontent.com/abnzrdev/budgetmate/c4f40b427f456a222f33347702a8df729db052f6/docs/evidence/historical-error-replay.webp
 [standalone-image]: https://raw.githubusercontent.com/abnzrdev/budgetmate/c4f40b427f456a222f33347702a8df729db052f6/docs/evidence/standalone-tests.webp
+
