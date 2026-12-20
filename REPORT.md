@@ -50,6 +50,8 @@ and a numerical tolerance of 1%.
 - Fastest response: 20.76 seconds.
 - Slowest response: 29.72 seconds.
 - Additional edge-case tests: 10/10 passed.
+- Standalone submission regression tests: 7/7 passed. All three documented failures were verified as corrected.
+- [Screenshot evidence: historical error replay](https://github.com/abnzrdev/budgetmate/blob/main/docs/evidence/historical-error-replay.webp) · [Standalone test results](https://github.com/abnzrdev/budgetmate/blob/main/docs/evidence/standalone-tests.webp).
 
 ## 4. Error Analysis and Fixes
 
