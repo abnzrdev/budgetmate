@@ -1,117 +1,53 @@
 # BudgetMate — NLP Final Project
 
-**Kazakh-British Technical University**
+**Kazakh-British Technical University**  
+**Abenezer Alemayehu Lemma (24B032232)** · **Yersultan Makishev (24B031870)**
 
-## Team Members
+## 1. Topic and approach
 
-- Abenezer Alemayehu Lemma — 24B032232
-- Yersultan Makishev — 24B031870
+BudgetMate is a local personal finance chatbot. We chose three tasks with clear, verifiable formulas:
 
-## 1. Project Topic
+| Supported intent | Required information | Python calculation |
+| --- | --- | --- |
+| Daily budget | Available money, days | Amount ÷ days |
+| Savings goal | Target, monthly savings | Round target ÷ monthly savings up to a whole month |
+| Expense percentage | Expense, income | Expense ÷ income × 100 |
 
-BudgetMate is a personal finance assistant that understands
-natural-language questions about daily spending, savings goals,
-and expense percentages. It operates locally without requiring
-internet access during inference.
+The AI understands the language; Python calculates the answer. We use the prescribed local model `qwen3.5:9b-q4_K_M` via Ollama's local API and only standard Python libraries. No model training, cloud AI or internet access is required during inference.
 
-## 2. How the Bot Works
+## 2. How it works
 
-We use Qwen 3.5 9B (q4_K_M) through Ollama to classify the
-user's intent and extract numerical information into JSON.
-Missing information is represented as null.
+```text
+User message → Qwen (intent + JSON fields) → Python validation
+             → financial calculation / clarification / refusal
+             → reply(): type, value, text
+```
 
-The extracted data is passed to Python functions that calculate
-the answer using deterministic financial formulas:
+For example, “Make 45k last two weeks” becomes `{"type":"daily_budget","amount":45000,"days":14}`, then Python returns **3,214.29 KZT per day**. Missing fields stay null; invalid values (such as zero days) are rejected. Unsupported messages receive a refusal. Each message is processed independently. The submitted `bot.py` includes both engines and exposes `reply(message)`.
 
-- Daily budget = available money / number of days.
-- Savings duration = ceil(target / monthly savings).
-- Expense percentage = (expense / income) * 100.
+## 3. Test results
 
-The reply() function coordinates the NLP and finance engines
-and returns one of three response types: answer, clarify,
-or refuse.
+We ran `check.py` on 20 questions, using a 1% numerical tolerance and checking the response type and value.
 
-The AI model only understands the question. Python performs
-the calculations. The project uses standard Python libraries.
-
-## 3. Evaluation Results
-
-We tested the complete system using check.py with 20 questions
-and a numerical tolerance of 1%.
-
-| Category | Correct | Accuracy |
-|----------|---------|----------|
+| Expected response | Correct | Accuracy |
+| --- | ---: | ---: |
 | Answer | 14/14 | 100% |
 | Clarify | 3/3 | 100% |
 | Refuse | 3/3 | 100% |
-| Overall | 20/20 | 100% |
+| **Overall** | **20/20** | **100%** |
 
-- Average CPU response time: 25.83 seconds.
-- Fastest response: 20.76 seconds.
-- Slowest response: 29.72 seconds.
-- Additional edge-case tests: 10/10 passed.
-- Standalone submission regression tests: 7/7 passed. All three documented failures were verified as corrected.
-- [Screenshot evidence: historical error replay](https://github.com/abnzrdev/budgetmate/blob/main/docs/evidence/historical-error-replay.webp) · [Standalone test results](https://github.com/abnzrdev/budgetmate/blob/main/docs/evidence/standalone-tests.webp).
+**CPU latency:** 25.83 s average (20.76–29.72 s). Additional edge-case tests: 10/10; final standalone regression tests: 7/7.
 
-## 4. Error Analysis and Fixes
+## 4. Three errors and how we fixed them
 
-### Error 1 — Indirect budgeting request
+| Real test question | Initial failure and likely reason | Fix and verified result |
+| --- | --- | --- |
+| Make 45k last two weeks. | NLP returned `other`: indirect budgeting wording was not recognized. | Clarified the daily-budget intent and demonstrated week-to-day conversion. Correct: 3,214.29 KZT/day. |
+| My salary is 250k. What percentage goes to rent? | NLP returned `other`: the missing expense likely caused misclassification. | Preserved the intent when a number is missing; set absent fields to null. Correct: “What is your expense amount?” |
+| I want to buy a laptop for 450000 KZT and save 50000 each month. | Bot refused: the savings goal was implied, rather than asked explicitly. | Added a general rule for implicit financial intents and purchase targets. Correct: 9 months. Verified with other purchase targets. |
 
-Question: "Make 45k last two weeks."
+## 5. Conclusion and evidence
 
-Wrong result: The NLP engine classified the question as other.
+NLP development accuracy improved from 65% to 100%; the integrated benchmark improved from 95% to 100%. We reproduced the laptop failure using the earlier Git version and confirmed all three fixes in the standalone bot. CPU speed remains a limitation, and results on unseen questions may differ.
 
-Reason: The indirect expression of a daily budget was not
-recognized correctly.
-
-Fix: We clarified the daily_budget intent description and
-provided examples of time conversion and indirect requests.
-
-Corrected result: 45000 KZT over 14 days was extracted.
-
-### Error 2 — Missing expense information
-
-Question: "My salary is 250k. What percentage goes to rent?"
-
-Wrong result: The NLP engine classified the question as other.
-
-Reason: Missing expense information likely caused the model
-to reject a supported financial question.
-
-Fix: We explicitly instructed the model to preserve the intent
-when information is missing and return null for absent values.
-
-Corrected result: "What is your expense amount?"
-
-### Error 3 — Implicit savings goal
-
-Question: "I want to buy a laptop for 450000 KZT and
-save 50000 each month."
-
-Wrong result: "Unsupported question."
-
-Reason: The savings goal was expressed as a statement rather
-than an explicit question.
-
-Fix: We added a general instruction explaining that supported
-financial intents can be expressed as statements, including
-purchase targets and regular monthly savings.
-
-Corrected result: "You need 9 month(s)."
-
-We also verified the fix using different purchase targets,
-including a phone and a bicycle.
-
-## 5. Conclusion
-
-Our initial NLP benchmark achieved 65% accuracy. After
-improving the system prompt, it achieved 100%.
-
-The integrated system initially achieved 95% accuracy.
-After improving implicit intent recognition, all 20 questions
-passed successfully.
-
-BudgetMate demonstrates how a local language model can be
-combined with deterministic Python code to provide accurate
-and explainable calculations. CPU inference speed remains
-a limitation, and accuracy on unseen questions may vary.
+**Evidence:** [Before/after error screenshot](https://github.com/abnzrdev/budgetmate/blob/main/docs/evidence/historical-error-replay.webp) · [Standalone 7/7 screenshot](https://github.com/abnzrdev/budgetmate/blob/main/docs/evidence/standalone-tests.webp) · [Project repository](https://github.com/abnzrdev/budgetmate)
